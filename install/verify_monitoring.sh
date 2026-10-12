@@ -30,7 +30,11 @@ if grep -q '^node_cpu_seconds_total' <<<"${node}"; then
     nodename="$(sed -n 's/^node_uname_info{.*nodename="\([^"]*\)".*/\1/p' <<<"${node}")"
     ok "응답 정상 (version ${ver}, nodename ${nodename})"
     [ "$(val node_textfile_scrape_error "${node}")" = "0" ] && ok "textfile 수집 정상" || warn "textfile 수집 오류 또는 비활성"
-    grep -q '^smartmon_device_smart_healthy' <<<"${node}" && ok "SMART(smartmon) 메트릭 있음" || warn "SMART(smartmon) 메트릭 없음 (prometheus-node-exporter-collectors 확인)"
+    # 디스크 건강: SATA 는 smartmon_*, NVMe 는 nvme_* (prometheus-node-exporter-collectors). NVMe 만 있는 PC 는 smartmon 이 없다.
+    disk_health=""
+    grep -q '^smartmon_device_smart_healthy' <<<"${node}" && disk_health+="SATA(smartmon) "
+    grep -q '^nvme_critical_warning' <<<"${node}" && disk_health+="NVMe(nvme) "
+    [ -n "${disk_health}" ] && ok "디스크 건강 지표 있음: ${disk_health}" || warn "디스크 건강 지표 없음 (prometheus-node-exporter-collectors / smartmontools / nvme-cli 확인)"
 else
     bad "http://${TARGET}:9100/metrics 응답 없음"
 fi
@@ -113,7 +117,9 @@ fi
 ip="${TARGET}"
 [ "${LOCAL}" = 1 ] && ip="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i=1;i<=NF;i++) if ($i=="src") print $(i+1)}')"
 gpu_label="$(sed -e 's/^NVIDIA //' -e 's/^GeForce //' -e 's/ Generation$//' -e 's/ /_/g' <<<"${model:-unknown}")"
-alias_suggest="isaac-$(tr '[:upper:]' '[:lower:]' <<<"${gpu_label}" | tr -cd 'a-z0-9')-${ip##*.}"
+alias_suggest="isaac-${ip##*.}"   # 별칭은 IP 끝자리 기준 (GPU 교체에도 유지)
+ws_user="$(sed -n 's/^krinfra_gui_session_active{user="\([^"]*\)"}.*/\1/p' <<<"${node}" | head -1)"
+[ -z "${ws_user}" ] && [ "${LOCAL}" = 1 ] && ws_user="${USER}"
 targets="[node, ssh, sunshine]"; [ -n "${gpu_type}" ] && targets="[node, gpu, ssh, sunshine]"
 cat <<EOF
 
@@ -121,6 +127,7 @@ cat <<EOF
 /opt/ansible/inventory/hosts.yml  →  gpu_workstations.hosts 아래에 추가 (별칭은 관리자가 결정, 예시는 제안값)
         ${alias_suggest}:
           ansible_host: ${ip}
+          ws_username: ${ws_user:-<사용자 계정>}
           monitor_role: isaac-sim
           gpu_model: ${gpu_label}
           monitor_targets: ${targets}
