@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-ISAACLAB_VERSION="${ISAACLAB_VERSION:-release/3.1.0}"
+ISAACLAB_VERSION="${ISAACLAB_VERSION:-v3.0.0}"
 ISAACSIM_DIR="${ISAACSIM_DIR:-$HOME/isaacsim}"
 ISAACLAB_DIR="${ISAACLAB_DIR:-$HOME/IsaacLab}"
 ISAACLAB_REPO="https://github.com/isaac-sim/IsaacLab.git"
@@ -11,7 +11,7 @@ echo "NVIDIA Isaac Lab ${ISAACLAB_VERSION} installation start"
 echo "[1/5] Checking Isaac Sim installation"
 if [ ! -d "$ISAACSIM_DIR" ]; then
     echo "Isaac Sim installation not found at $ISAACSIM_DIR"
-    echo "Run install/install_isaacsim.sh first (default target: Isaac Sim 6.2.0 / Isaac Lab release/3.1.0)."
+    echo "Run install/install_isaacsim.sh first (default target: Isaac Sim 6.2.0 / Isaac Lab v3.0.0)."
     exit 1
 fi
 

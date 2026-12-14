@@ -129,7 +129,7 @@ ROS 2 Lyrical은 Ubuntu 26.04를 공식 지원하지만, 현재 Isaac Sim의 공
     - `~/.local/bin/omniverse-log-cleanup.sh`를 배포하고, systemd 사용자 타이머(`omniverse-log-cleanup.timer`)로 부팅 5분 후와 매일 1회 실행합니다.
     - `LOG_MAX_AGE_DAYS`(기본 7)일보다 오래된 로그 파일을 삭제하고, 그래도 `LOG_MAX_SIZE_MB`(기본 2048)MB를 넘으면 오래된 파일부터 지웁니다. 최근 60분 안에 수정된 파일은 실행 중인 세션의 로그일 수 있어 크기 정리에서 제외합니다.
     - 값을 바꾸려면 `LOG_MAX_AGE_DAYS=3 LOG_MAX_SIZE_MB=1024 bash install/install_omniverse_log_cleanup.sh`처럼 다시 실행하세요. 수동 정리는 `systemctl --user start omniverse-log-cleanup.service`, 기록은 `journalctl --user -u omniverse-log-cleanup.service`로 확인합니다.
-  - `install_isaaclab.sh`는 기본적으로 Isaac Lab `release/3.1.0` 브랜치를 `~/IsaacLab`에 클론하고, `~/isaacsim`(Isaac Sim 6.2.0 설치 경로)를 `_isaac_sim`으로 심볼릭 링크한 뒤 `./isaaclab.sh --install`을 실행합니다. 재실행 시 지정한 브랜치의 최신 커밋을 가져와 detached HEAD로 설치합니다. `ISAACLAB_VERSION`, `ISAACSIM_DIR`, `ISAACLAB_DIR` 환경 변수로 버전과 경로를 바꿀 수 있습니다. `install/install_isaacsim.sh`로 Isaac Sim을 먼저 설치해야 합니다.
+  - `install_isaaclab.sh`는 기본적으로 Isaac Lab 공식 릴리스 태그 `v3.0.0`을 `~/IsaacLab`에 설치하고, `~/isaacsim`(Isaac Sim 6.2.0 설치 경로)를 `_isaac_sim`으로 심볼릭 링크한 뒤 `./isaaclab.sh --install`을 실행합니다. 지정한 태그 또는 브랜치의 커밋을 가져와 detached HEAD로 설치합니다. `ISAACLAB_VERSION`, `ISAACSIM_DIR`, `ISAACLAB_DIR` 환경 변수로 버전과 경로를 바꿀 수 있습니다. `install/install_isaacsim.sh`로 Isaac Sim을 먼저 설치해야 합니다.
   - `copy_files.sh`는 `desktop/` 폴더의 바로가기 파일 중 `htop.desktop`과 `nvidia-smi.desktop`을 `~/.config/autostart`에 복사하고, 나머지는 `~/Desktop`에 복사합니다.
   - 바로가기 복사 후 사용자별 기본 설정과 무관하게 Greybird/elementary-xfce 테마, Xubuntu 기본 배경화면, 단일 하단 패널을 구성합니다. 배경화면은 `/etc/xdg/xdg-xubuntu/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml`(`xubuntu-default-settings`가 설치한 시스템 기본값, `xfce` 세션에서는 안 보이고 `xubuntu` 세션에서만 XDG_CONFIG_DIRS에 잡히는 경로라 `/etc/xdg/xfce4/...`도 폴백으로 확인)에서 실제 경로를 읽어와, 현재 세션에 존재하는 모든 모니터의 `last-image` 속성에 그대로 적용합니다.
   - 하단 패널은 Whisker Menu, 작업 창 버튼, Terminal Emulator/Chrome/Visual Studio Code/Isaac Sim 바로가기, 알림/네트워크/배터리/소리/시계 순서로 구성됩니다. Xfce 세션이 실행 중이 아니면 다음 로그인 때 자동 적용됩니다.
@@ -203,11 +203,11 @@ bash 04_install_monitoring.sh
 
 이미 세팅된 PC를 모니터링에 연결할 때는 `git pull` 후 `bash 04_install_monitoring.sh`만 실행하면 됩니다.
 
-기본 설치 대상은 Isaac Sim `6.2.0` / Isaac Lab `release/3.1.0`입니다. 아래처럼 버전을 명시할 수도 있습니다.
+기본 설치 대상은 Isaac Sim `6.2.0` / Isaac Lab `v3.0.0`입니다. 아래처럼 버전을 명시할 수도 있습니다.
 
 ```bash
 ISAACSIM_VERSION=6.2.0 bash install/install_isaacsim.sh
-ISAACLAB_VERSION=release/3.1.0 bash 03_install_isaac_lab.sh
+ISAACLAB_VERSION=v3.0.0 bash 03_install_isaac_lab.sh
 ```
 
 특정 ROS 배포판을 강제로 쓰고 싶으면 다음처럼 지정할 수 있습니다.
