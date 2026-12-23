@@ -49,7 +49,7 @@ ROS 2 Lyrical은 Ubuntu 26.04를 공식 지원하지만, 현재 Isaac Sim의 공
   - Docker를 설치합니다.
   - `install/install_ros2.sh`를 호출해 Ubuntu 버전에 맞는 ROS 2를 설치합니다.
   - NVIDIA Container Toolkit을 설치합니다.
-  - Isaac Sim을 설치합니다. 기본 선택은 `6.2.0`이며, 기존 버전도 선택할 수 있습니다.
+  - Isaac Sim을 설치합니다. 기본 선택은 `6.3.0`이며, 기존 버전도 선택할 수 있습니다.
   - 바탕화면과 자동실행 바로가기를 복사합니다.
 
 - `03_install_isaac_lab.sh`
@@ -129,7 +129,13 @@ ROS 2 Lyrical은 Ubuntu 26.04를 공식 지원하지만, 현재 Isaac Sim의 공
     - `~/.local/bin/omniverse-log-cleanup.sh`를 배포하고, systemd 사용자 타이머(`omniverse-log-cleanup.timer`)로 부팅 5분 후와 매일 1회 실행합니다.
     - `LOG_MAX_AGE_DAYS`(기본 7)일보다 오래된 로그 파일을 삭제하고, 그래도 `LOG_MAX_SIZE_MB`(기본 2048)MB를 넘으면 오래된 파일부터 지웁니다. 최근 60분 안에 수정된 파일은 실행 중인 세션의 로그일 수 있어 크기 정리에서 제외합니다.
     - 값을 바꾸려면 `LOG_MAX_AGE_DAYS=3 LOG_MAX_SIZE_MB=1024 bash install/install_omniverse_log_cleanup.sh`처럼 다시 실행하세요. 수동 정리는 `systemctl --user start omniverse-log-cleanup.service`, 기록은 `journalctl --user -u omniverse-log-cleanup.service`로 확인합니다.
-  - `install_isaaclab.sh`는 기본적으로 Isaac Lab 공식 릴리스 태그 `v3.0.0`을 `~/IsaacLab`에 설치하고, `~/isaacsim`(Isaac Sim 6.2.0 설치 경로)를 `_isaac_sim`으로 심볼릭 링크한 뒤 `./isaaclab.sh --install`을 실행합니다. 지정한 태그 또는 브랜치의 커밋을 가져와 detached HEAD로 설치합니다. `ISAACLAB_VERSION`, `ISAACSIM_DIR`, `ISAACLAB_DIR` 환경 변수로 버전과 경로를 바꿀 수 있습니다. `install/install_isaacsim.sh`로 Isaac Sim을 먼저 설치해야 합니다.
+  - `install_isaaclab.sh`는 기본적으로 Isaac Lab 공식 릴리스 태그 `v3.1.0`을 `~/IsaacLab`에 설치하고, `~/isaacsim`(Isaac Sim 6.3.0 설치 경로)를 `_isaac_sim`으로 심볼릭 링크합니다. 지정한 태그 또는 브랜치의 커밋을 가져와 detached HEAD로 설치합니다. `install/install_isaacsim.sh`로 Isaac Sim을 먼저 설치해야 합니다.
+    - 3.1.0부터는 `isaaclab.sh`가 없어지고 [uv](https://docs.astral.sh/uv/)를 씁니다. 스크립트는 uv가 없으면 설치하고, Isaac Sim에 내장된 Python으로 `~/IsaacLab/.venv`를 만든 뒤 `uv sync`를 실행합니다. 다시 실행하면 `.venv`를 새로 만들므로, 직접 추가한 패키지는 다시 설치해야 합니다.
+    - 사용할 때는 `cd ~/IsaacLab && source .venv/bin/activate` 후 `isaaclab train ...`, `isaaclab -p <스크립트>`처럼 실행합니다.
+    - 기본 extra는 `all`(RL 라이브러리, visualizer, OV 백엔드)입니다. `ISAACLAB_EXTRAS=all,mimic`처럼 바꿀 수 있습니다.
+    - `ISAACLAB_VERSION`, `ISAACSIM_DIR`, `ISAACLAB_DIR` 환경 변수로 버전과 경로를 바꿀 수 있습니다. `ISAACLAB_VERSION=v3.0.0`처럼 `isaaclab.sh`가 있는 버전은 예전 방식(`./isaaclab.sh --install`)으로 설치합니다.
+    - Isaac Lab 3.1.0의 [공식 지원 환경](https://isaac-sim.github.io/IsaacLab/v3.1.0/source/isaaclab/installation.html)은 Ubuntu 24.04, NVIDIA 드라이버 595.58.03 이상(x86_64)입니다.
+    - 3.1.0에서 Isaac Sim/Kit 실행 경로와 `--visualizer kit`은 deprecated 상태이며 3.2에서 제거될 예정입니다.
   - `copy_files.sh`는 `desktop/` 폴더의 바로가기 파일 중 `htop.desktop`과 `nvidia-smi.desktop`을 `~/.config/autostart`에 복사하고, 나머지는 `~/Desktop`에 복사합니다.
   - 바로가기 복사 후 사용자별 기본 설정과 무관하게 Greybird/elementary-xfce 테마, Xubuntu 기본 배경화면, 단일 하단 패널을 구성합니다. 배경화면은 `/etc/xdg/xdg-xubuntu/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml`(`xubuntu-default-settings`가 설치한 시스템 기본값, `xfce` 세션에서는 안 보이고 `xubuntu` 세션에서만 XDG_CONFIG_DIRS에 잡히는 경로라 `/etc/xdg/xfce4/...`도 폴백으로 확인)에서 실제 경로를 읽어와, 현재 세션에 존재하는 모든 모니터의 `last-image` 속성에 그대로 적용합니다.
   - 하단 패널은 Whisker Menu, 작업 창 버튼, Terminal Emulator/Chrome/Visual Studio Code/Isaac Sim 바로가기, 알림/네트워크/배터리/소리/시계 순서로 구성됩니다. Xfce 세션이 실행 중이 아니면 다음 로그인 때 자동 적용됩니다.
@@ -203,11 +209,11 @@ bash 04_install_monitoring.sh
 
 이미 세팅된 PC를 모니터링에 연결할 때는 `git pull` 후 `bash 04_install_monitoring.sh`만 실행하면 됩니다.
 
-기본 설치 대상은 Isaac Sim `6.2.0` / Isaac Lab `v3.0.0`입니다. 아래처럼 버전을 명시할 수도 있습니다.
+기본 설치 대상은 Isaac Sim `6.3.0` / Isaac Lab `v3.1.0`입니다. 아래처럼 버전을 명시할 수도 있습니다.
 
 ```bash
-ISAACSIM_VERSION=6.2.0 bash install/install_isaacsim.sh
-ISAACLAB_VERSION=v3.0.0 bash 03_install_isaac_lab.sh
+ISAACSIM_VERSION=6.3.0 bash install/install_isaacsim.sh
+ISAACLAB_VERSION=v3.1.0 bash 03_install_isaac_lab.sh
 ```
 
 특정 ROS 배포판을 강제로 쓰고 싶으면 다음처럼 지정할 수 있습니다.
@@ -239,7 +245,7 @@ bash install/install_ros2.sh
 
 - 네트워크 연결이 필요합니다.
 - 일부 단계는 `sudo` 권한이 필요합니다.
-- 설치 스크립트는 NVIDIA 580 드라이버를 지정합니다. Isaac Sim 6.2.0 설치 전에 아래 공식 시스템 요구사항에서 최소 드라이버 요구사항과 Ubuntu 저장소의 제공 버전을 확인하세요.
+- `01_install_base.sh`는 `ubuntu-drivers install`로 드라이버를 설치합니다. Isaac Lab 3.1.0은 595.58.03 이상이 필요하므로 `nvidia-smi`로 설치된 버전을 확인하세요.
 - ROS 2 설치는 GitHub 최신 릴리스 API에 의존합니다.
 - Ubuntu 버전과 ROS 2 배포판 조합은 함께 맞춰야 합니다. 이 스크립트의 기본 조합은 `22.04/Humble`, `24.04/Jazzy`, `26.04/Lyrical`입니다.
 - Ubuntu 26.04/Lyrical은 ROS 2 단독 설치 범위입니다. Isaac Sim과 ROS 2 Bridge까지 포함하는 전체 환경은 Ubuntu 24.04/Jazzy를 권장합니다.

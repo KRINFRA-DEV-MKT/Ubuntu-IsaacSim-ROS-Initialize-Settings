@@ -1,17 +1,19 @@
 #!/bin/bash
 set -e
 
-ISAACLAB_VERSION="${ISAACLAB_VERSION:-v3.0.0}"
+ISAACLAB_VERSION="${ISAACLAB_VERSION:-v3.1.0}"
 ISAACSIM_DIR="${ISAACSIM_DIR:-$HOME/isaacsim}"
 ISAACLAB_DIR="${ISAACLAB_DIR:-$HOME/IsaacLab}"
 ISAACLAB_REPO="https://github.com/isaac-sim/IsaacLab.git"
+# Isaac Lab 3.1+ only. "all" = RL libraries, visualizers, and OV backends.
+ISAACLAB_EXTRAS="${ISAACLAB_EXTRAS:-all}"
 
 echo "NVIDIA Isaac Lab ${ISAACLAB_VERSION} installation start"
 
 echo "[1/5] Checking Isaac Sim installation"
 if [ ! -d "$ISAACSIM_DIR" ]; then
     echo "Isaac Sim installation not found at $ISAACSIM_DIR"
-    echo "Run install/install_isaacsim.sh first (default target: Isaac Sim 6.2.0 / Isaac Lab v3.0.0)."
+    echo "Run install/install_isaacsim.sh first (default target: Isaac Sim 6.3.0 / Isaac Lab v3.1.0)."
     exit 1
 fi
 
@@ -33,12 +35,50 @@ if [ -e "_isaac_sim" ] && [ ! -L "_isaac_sim" ]; then
 fi
 ln -sfn "$ISAACSIM_DIR" _isaac_sim
 
-echo "[4/5] Granting execute permission"
-chmod +x isaaclab.sh
+# Isaac Lab 3.0 and older ship isaaclab.sh. 3.1 replaced it with uv.
+if [ -f "isaaclab.sh" ]; then
+    echo "[4/5] Granting execute permission"
+    chmod +x isaaclab.sh
 
-echo "[5/5] Installing Isaac Lab extensions"
-./isaaclab.sh --install
+    echo "[5/5] Installing Isaac Lab extensions"
+    ./isaaclab.sh --install
+
+    echo "Isaac Lab ${ISAACLAB_VERSION} installation complete"
+    echo "Check commands (run from $ISAACLAB_DIR):"
+    echo "  ./isaaclab.sh -p scripts/tutorials/00_sim/create_empty.py"
+    exit 0
+fi
+
+sim_version="$(cat "$ISAACSIM_DIR/VERSION" 2>/dev/null || true)"
+case "$sim_version" in
+    6.3.*) ;;
+    *)
+        echo "Isaac Lab ${ISAACLAB_VERSION} requires Isaac Sim 6.3, but $ISAACSIM_DIR has '${sim_version:-unknown}'."
+        echo "Install 6.3.0 (ISAACSIM_VERSION=6.3.0 bash install/install_isaacsim.sh),"
+        echo "or keep the old pairing with ISAACLAB_VERSION=v3.0.0."
+        exit 1
+        ;;
+esac
+
+echo "[4/5] Creating the uv environment on Isaac Sim's Python"
+export PATH="$HOME/.local/bin:$PATH"
+if ! command -v uv >/dev/null 2>&1; then
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+fi
+# A downloaded Isaac Sim only works with its own interpreter, so uv must not fetch another one.
+export UV_PYTHON="$ISAACLAB_DIR/_isaac_sim/kit/python/bin/python3"
+export UV_PYTHON_PREFERENCE=only-system
+export UV_PROJECT_ENVIRONMENT="$ISAACLAB_DIR/.venv"
+uv venv --clear --seed "$UV_PROJECT_ENVIRONMENT"
+
+echo "[5/5] Installing Isaac Lab (extras: ${ISAACLAB_EXTRAS})"
+extra_args=()
+for extra in ${ISAACLAB_EXTRAS//,/ }; do
+    extra_args+=(--extra "$extra")
+done
+uv sync --frozen "${extra_args[@]}"
 
 echo "Isaac Lab ${ISAACLAB_VERSION} installation complete"
 echo "Check commands (run from $ISAACLAB_DIR):"
-echo "  ./isaaclab.sh -p scripts/tutorials/00_sim/create_empty.py"
+echo "  source .venv/bin/activate"
+echo "  isaaclab -p scripts/tutorials/00_sim/create_empty.py --visualizer kit"
