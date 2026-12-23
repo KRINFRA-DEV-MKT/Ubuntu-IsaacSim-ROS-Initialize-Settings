@@ -55,7 +55,7 @@ ROS 2 Lyrical은 Ubuntu 26.04를 공식 지원하지만, 현재 Isaac Sim의 공
 - `03_install_isaac_lab.sh`
   - NVIDIA 드라이버 상태를 확인합니다.
   - `install/install_isaaclab.sh`를 호출해 Isaac Lab을 설치합니다.
-  - 설치 확인을 위해 `create_empty.py` 튜토리얼을 headless로 30초간 실행합니다(무한 루프 스크립트라 `timeout`으로 강제 종료하며, 이는 정상 동작입니다).
+  - 설치 확인을 위해 Isaac Sim PhysX로 Cartpole 학습을 2회 반복 실행합니다. `isaaclab.sh`가 있는 3.0 이하는 기존처럼 `create_empty.py`를 30초간 실행합니다(`timeout` 종료는 정상 동작입니다).
 
 - `04_install_monitoring.sh`
   - 중앙 모니터링 서버(krinfra, 192.168.101.218)가 이 워크스테이션을 수집할 수 있게 모니터링 에이전트를 설치합니다. 수집 대상은 CPU, RAM, 디스크, 네트워크, SMART, **NVIDIA GPU**, Sunshine 상태입니다. `02_install_dev_stack.sh`(Docker + NVIDIA Container Toolkit) 이후에 실행합니다.
