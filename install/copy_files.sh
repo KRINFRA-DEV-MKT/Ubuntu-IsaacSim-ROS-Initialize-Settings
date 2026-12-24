@@ -84,3 +84,29 @@ if [ -n "${DISPLAY:-}" ] && [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
 else
     echo "다음 Xfce 로그인 시 패널 설정이 자동 적용됩니다."
 fi
+
+echo "Xfce 사용자 설정(화면 보호기·디스플레이 전원 관리 끄기, 한글 입력기) 예약"
+prefs_script_src="$script_dir/configure_xfce_prefs.sh"
+prefs_script_dst="$local_bin_dir/configure-xfce-prefs.sh"
+install -m 755 "$prefs_script_src" "$prefs_script_dst"
+
+cat > "$autostart_dir/configure-xfce-prefs.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Configure Xfce Preferences
+Exec=$prefs_script_dst
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+Terminal=false
+EOF
+
+# 한글 입력기 프레임워크를 IBus 로 지정 (~/.xinputrc, 다음 로그인부터 적용)
+if command -v im-config >/dev/null 2>&1; then
+    im-config -n ibus || true
+fi
+
+if [ -n "${DISPLAY:-}" ] && [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+    "$prefs_script_dst" || true
+else
+    echo "다음 Xfce 로그인 시 사용자 설정이 자동 적용됩니다."
+fi

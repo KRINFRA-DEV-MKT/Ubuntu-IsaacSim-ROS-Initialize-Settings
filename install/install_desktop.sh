@@ -3,7 +3,7 @@ set -e
 
 echo "Xfce Desktop 및 LightDM 자동 로그인 설정 시작"
 
-echo "[1/4] Xfce Desktop 관련 패키지 설치"
+echo "[1/5] Xfce Desktop 관련 패키지 설치"
 sudo apt update
 sudo DEBIAN_FRONTEND=noninteractive apt install -y \
     xfce4 \
@@ -18,7 +18,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt install -y \
     elementary-xfce-icon-theme \
     xubuntu-default-settings
 
-echo "[2/4] LightDM을 기본 디스플레이 매니저로 지정하고 설치"
+echo "[2/5] LightDM을 기본 디스플레이 매니저로 지정하고 설치"
 echo "lightdm shared/default-x-display-manager select lightdm" | sudo debconf-set-selections
 sudo DEBIAN_FRONTEND=noninteractive apt install -y lightdm
 
@@ -31,7 +31,7 @@ if [ "$(cat /etc/X11/default-display-manager 2>/dev/null)" != "/usr/sbin/lightdm
     sudo systemctl daemon-reload
 fi
 
-echo "[3/4] LightDM 자동 로그인 설정 (${USER} / Xubuntu)"
+echo "[3/5] LightDM 자동 로그인 설정 (${USER} / Xubuntu)"
 
 # user-session=xfce(순정 Xfce 세션)로 로그인하면 XDG_CONFIG_DIRS에
 # /etc/xdg/xdg-xubuntu가 포함되지 않아 xubuntu-default-settings가 제공하는
@@ -73,7 +73,14 @@ else
     printf '%s\n' "${DESIRED_AUTOLOGIN}" | sudo tee "${AUTOLOGIN_FILE}" > /dev/null
 fi
 
-echo "[4/4] 설정 확인"
+echo "[4/5] 시간대 Asia/Seoul, 한글 입력기 패키지"
+if [ "$(timedatectl show -p Timezone --value 2>/dev/null)" != "Asia/Seoul" ]; then
+    sudo timedatectl set-timezone Asia/Seoul
+fi
+echo "  - 시간대: $(timedatectl show -p Timezone --value 2>/dev/null)"
+sudo DEBIAN_FRONTEND=noninteractive apt install -y ibus ibus-hangul im-config
+
+echo "[5/5] 설정 확인"
 cat "${AUTOLOGIN_FILE}"
 
 echo "Xfce Desktop / LightDM 자동 로그인 설정 완료"
