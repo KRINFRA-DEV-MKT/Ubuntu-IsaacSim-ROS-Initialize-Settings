@@ -21,8 +21,8 @@ Isaac Sim은 6.3.0부터 Ubuntu 26.04를 공식 지원하며, 같은 버전에�
 
 | Ubuntu | Isaac Sim | Isaac Lab | Isaac Lab 설치 방식 |
 | --- | --- | --- | --- |
-| 22.04 | 6.2.0 | v3.0.0 | `isaaclab.sh` + `~/isaacsim` 연결 |
-| 24.04 / 26.04 | 6.3.0 | v3.1.0 | `uv` + Isaac Sim pip 패키지 |
+| 22.04 | 6.2.0 | v3.0.0 | `~/isaacsim` 연결 + `isaaclab.sh` |
+| 24.04 / 26.04 | 6.3.0 | v3.1.0 | `~/isaacsim` 연결 + `uv` |
 
 Isaac Sim 6.3.0의 Linux 최소 NVIDIA 드라이버는 `595.58.03`입니다. `nvidia-smi`로 확인하세요.
 
@@ -64,9 +64,7 @@ Ubuntu 26.04에서 ROS 2 Bridge를 쓸 때는 주의가 필요합니다. 시스�
 - `03_install_isaac_lab.sh`
   - NVIDIA 드라이버 상태를 확인합니다.
   - `install/install_isaaclab.sh`를 호출해 Isaac Lab을 설치합니다.
-  - 설치 확인 방식은 Isaac Lab 버전에 따라 다릅니다.
-    - v3.1.0: Isaac Sim PhysX로 `Isaac-Cartpole-Direct` 학습을 1회 반복합니다. 첫 실행은 확장 다운로드로 10분 이상 걸릴 수 있고, NVIDIA EULA 동의를 물을 수 있습니다.
-    - v3.0.0: `create_empty.py` 튜토리얼을 headless로 30초간 실행합니다(무한 루프 스크립트라 `timeout`으로 강제 종료하며, 이는 정상 동작입니다).
+  - 설치 확인을 위해 Isaac Sim PhysX로 Cartpole 학습을 2회 반복 실행합니다. `isaaclab.sh`가 있는 3.0 이하는 기존처럼 `create_empty.py`를 30초간 실행합니다(`timeout` 종료는 정상 동작입니다).
 
 - `04_install_monitoring.sh`
   - 중앙 모니터링 서버(krinfra, 192.168.101.218)가 이 워크스테이션을 수집할 수 있게 모니터링 에이전트를 설치합니다. 수집 대상은 CPU, RAM, 디스크, 네트워크, SMART, **NVIDIA GPU**, Sunshine 상태입니다. `02_install_dev_stack.sh`(Docker + NVIDIA Container Toolkit) 이후에 실행합니다.
@@ -140,9 +138,13 @@ Ubuntu 26.04에서 ROS 2 Bridge를 쓸 때는 주의가 필요합니다. 시스�
     - `~/.local/bin/omniverse-log-cleanup.sh`를 배포하고, systemd 사용자 타이머(`omniverse-log-cleanup.timer`)로 부팅 5분 후와 매일 1회 실행합니다.
     - `LOG_MAX_AGE_DAYS`(기본 7)일보다 오래된 로그 파일을 삭제하고, 그래도 `LOG_MAX_SIZE_MB`(기본 2048)MB를 넘으면 오래된 파일부터 지웁니다. 최근 60분 안에 수정된 파일은 실행 중인 세션의 로그일 수 있어 크기 정리에서 제외합니다.
     - 값을 바꾸려면 `LOG_MAX_AGE_DAYS=3 LOG_MAX_SIZE_MB=1024 bash install/install_omniverse_log_cleanup.sh`처럼 다시 실행하세요. 수동 정리는 `systemctl --user start omniverse-log-cleanup.service`, 기록은 `journalctl --user -u omniverse-log-cleanup.service`로 확인합니다.
-  - `install_isaaclab.sh`는 `~/isaacsim/VERSION`을 읽어 Isaac Sim 6.3이면 Isaac Lab `v3.1.0`, 그 외에는 `v3.0.0`을 `~/IsaacLab`에 설치합니다. 지정한 태그 또는 브랜치의 커밋을 가져와 detached HEAD로 설치합니다. `ISAACLAB_VERSION`, `ISAACSIM_DIR`, `ISAACLAB_DIR` 환경 변수로 버전과 경로를 바꿀 수 있습니다. `install/install_isaacsim.sh`로 Isaac Sim을 먼저 설치해야 합니다.
-    - v3.0.0: `~/isaacsim`을 `_isaac_sim`으로 심볼릭 링크한 뒤 `./isaaclab.sh --install`을 실행합니다.
-    - v3.1.0: `isaaclab.sh`가 없어졌습니다. `uv`를 설치하고 `uv sync --extra isaacsim --extra all`을 실행하며, 기존 `_isaac_sim` 링크는 제거합니다. Isaac Sim pip 패키지를 `~/IsaacLab/.venv`에 따로 받으므로 `~/isaacsim`과 별도의 디스크 공간이 필요합니다. 실행은 `uv run --extra isaacsim --extra all isaaclab ...` 형태입니다.
+  - `install_isaaclab.sh`는 `~/isaacsim/VERSION`을 읽어 Isaac Sim 6.2 이하이면 `v3.0.0`, 그 외에는 `v3.1.0`(Isaac Lab 공식 릴리스 태그)을 `~/IsaacLab`에 설치하고, `~/isaacsim`(Isaac Sim 설치 경로)를 `_isaac_sim`으로 심볼릭 링크합니다. 지정한 태그 또는 브랜치의 커밋을 가져와 detached HEAD로 설치합니다. `install/install_isaacsim.sh`로 Isaac Sim을 먼저 설치해야 합니다.
+    - 3.1.0부터는 `isaaclab.sh`가 없어지고 [uv](https://docs.astral.sh/uv/)를 씁니다. 스크립트는 uv가 없으면 설치하고, Isaac Sim에 내장된 Python으로 `~/IsaacLab/.venv`를 만든 뒤 `uv sync`를 실행합니다. 다시 실행하면 `.venv`를 새로 만들므로, 직접 추가한 패키지는 다시 설치해야 합니다.
+    - 사용할 때는 `cd ~/IsaacLab && source .venv/bin/activate` 후 `isaaclab train ...`, `isaaclab -p <스크립트>`처럼 실행합니다.
+    - 기본 extra는 `all`(RL 라이브러리, visualizer, OV 백엔드)입니다. `ISAACLAB_EXTRAS=all,mimic`처럼 바꿀 수 있습니다.
+    - `ISAACLAB_VERSION`, `ISAACSIM_DIR`, `ISAACLAB_DIR` 환경 변수로 버전과 경로를 바꿀 수 있습니다. `ISAACLAB_VERSION=v3.0.0`처럼 `isaaclab.sh`가 있는 버전은 예전 방식(`./isaaclab.sh --install`)으로 설치합니다.
+    - Isaac Lab 3.1.0의 [공식 지원 환경](https://isaac-sim.github.io/IsaacLab/v3.1.0/source/isaaclab/installation.html)은 Ubuntu 24.04, NVIDIA 드라이버 595.58.03 이상(x86_64)입니다. 26.04는 명시되어 있지 않으므로 설치 후 `03_install_isaac_lab.sh`의 확인 테스트 결과를 보세요.
+    - 3.1.0에서 Isaac Sim/Kit 실행 경로와 `--visualizer kit`은 deprecated 상태이며 3.2에서 제거될 예정입니다.
   - `copy_files.sh`는 `desktop/` 폴더의 바로가기 파일 중 `htop.desktop`과 `nvidia-smi.desktop`을 `~/.config/autostart`에 복사하고, 나머지는 `~/Desktop`에 복사합니다.
   - 바로가기 복사 후 사용자별 기본 설정과 무관하게 Greybird/elementary-xfce 테마, Xubuntu 기본 배경화면, 단일 하단 패널을 구성합니다. 배경화면은 `/etc/xdg/xdg-xubuntu/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml`(`xubuntu-default-settings`가 설치한 시스템 기본값, `xfce` 세션에서는 안 보이고 `xubuntu` 세션에서만 XDG_CONFIG_DIRS에 잡히는 경로라 `/etc/xdg/xfce4/...`도 폴백으로 확인)에서 실제 경로를 읽어와, 현재 세션에 존재하는 모든 모니터의 `last-image` 속성에 그대로 적용합니다.
   - 하단 패널은 Whisker Menu, 작업 창 버튼, Terminal Emulator/Chrome/Visual Studio Code/Isaac Sim 바로가기, 알림/네트워크/배터리/소리/시계 순서로 구성됩니다. Xfce 세션이 실행 중이 아니면 다음 로그인 때 자동 적용됩니다.
@@ -246,7 +248,7 @@ ROS_DISTRO=lyrical bash install/install_ros2.sh
 
 - 네트워크 연결이 필요합니다.
 - 일부 단계는 `sudo` 권한이 필요합니다.
-- `01_install_base.sh`는 `ubuntu-drivers install`이 고르는 권장 드라이버를 설치합니다. Isaac Sim 설치 전에 아래 공식 시스템 요구사항의 최소 드라이버 버전을 만족하는지 확인하세요.
+- `01_install_base.sh`는 `ubuntu-drivers install`로 드라이버를 설치합니다. Isaac Lab 3.1.0은 595.58.03 이상이 필요하므로 `nvidia-smi`로 설치된 버전을 확인하세요.
 - ROS 2 설치는 GitHub 최신 릴리스 API에 의존합니다.
 - Ubuntu 버전과 ROS 2 배포판 조합은 함께 맞춰야 합니다. 이 스크립트의 기본 조합은 `22.04/Humble`, `24.04/Jazzy`, `26.04/Lyrical`입니다.
 - [Isaac Sim 시스템 요구사항](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/requirements.html)
