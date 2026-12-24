@@ -153,8 +153,8 @@ Ubuntu 26.04에서 ROS 2 Bridge를 쓸 때는 주의가 필요합니다. 시스�
   - 원격 접속용 사용자 설정(`configure_xfce_prefs.sh`)을 `~/.local/bin/configure-xfce-prefs.sh`로 복사하고 로그인 때마다 실행되도록 등록합니다.
     - 화면 보호기와 화면 잠금을 끕니다(xfce4-screensaver/light-locker/xscreensaver 자동 시작 숨김).
     - 전원 관리자의 디스플레이 관리(DPMS, 화면 끄기)를 끄고, 로그인 때마다 `xset s off -dpms`로 X 서버의 화면 꺼짐도 끕니다.
-    - IBus 입력기를 Hangul 하나만 쓰도록 바꿉니다(English 제거). 한/영 전환은 한/영 키 또는 `Shift+Space`입니다. `im-config -n ibus`로 입력기 프레임워크도 IBus로 지정합니다.
-    - 설정값은 한 번만 적용하므로(`~/.config/xfce4/.krinfra-prefs-v1`), 사용자가 나중에 바꾼 값은 유지됩니다. 다시 적용하려면 이 파일을 지우고 재로그인하세요.
+    - IBus 입력기를 Hangul 하나만 쓰도록 바꿉니다(English 제거). 한/영 전환은 한/영 키 또는 `Ctrl+Space`입니다(ibus-hangul 기본값 `Shift+Space` 대신). `im-config -n ibus`로 입력기 프레임워크도 IBus로 지정합니다.
+    - 설정값은 한 번만 적용하므로(`~/.config/xfce4/.krinfra-prefs-v2`), 사용자가 나중에 바꾼 값은 유지됩니다. 다시 적용하려면 이 파일을 지우고 재로그인하세요.
 
 - `desktop/`
   - `.desktop` 바로가기 파일이 들어 있습니다.
